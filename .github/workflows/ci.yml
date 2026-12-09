@@ -40,3 +40,13 @@ jobs:
           gcc -fsanitize=address,undefined build/test_search.o build/search.o -o build/test-search
       - name: Run instrumented tests
         run: ASAN_OPTIONS=detect_leaks=1:strict_string_checks=1 UBSAN_OPTIONS=halt_on_error=1 ./build/test-search
+
+  benchmark-smoke:
+    name: Benchmark target smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y build-essential binutils
+      - name: Build and run local comparisons
+        run: make all benchmark
