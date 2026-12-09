@@ -93,6 +93,10 @@ matcher, targeted binary and boundary cases, and CLI integration tests.
 GitHub Actions builds at `-O2` and `-O3`, checks the exported symbol, and runs
 the search harness under AddressSanitizer and UndefinedBehaviorSanitizer.
 
+Run `make benchmark` to compare a 64 MiB fixed-string scan with GNU grep on
+the same generated corpus. Benchmark timings are hardware- and load-dependent;
+the target is a local comparison, not a universal performance claim.
+
 ## Scope
 
 - Linux x86-64 only: System V AMD64 ABI and ELF toolchain.

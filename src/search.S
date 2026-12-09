@@ -22,16 +22,22 @@ vanta_find:
     cmpq %r12, %r14
     ja .Lnot_found
     leaq -1(%r14), %r15
-    subq $2048, %rsp
+    /* Byte shifts are sufficient: cap large shifts at 255. A smaller
+     * shift adds comparisons but cannot skip a valid match. */
+    subq $256, %rsp
     movq %rsp, %rbp
     movq %r15, %rax
-    testq %rax, %rax
-    jnz .Ldefault_ready
-    movq $1, %rax
+    cmpq $255, %rax
+    jbe .Ldefault_ready
+    movq $255, %rax
 .Ldefault_ready:
+    testq %rax, %rax
+    jnz .Ldefault_nonzero
+    movq $1, %rax
+.Ldefault_nonzero:
     movq %rbp, %rdi
     movl $256, %ecx
-    rep stosq
+    rep stosb
     xorq %r10, %r10
 .Lbuild_table:
     cmpq %r15, %r10
@@ -48,7 +54,11 @@ vanta_find:
     movzbl %al, %edx
     movq %r15, %rax
     subq %r10, %rax
-    movq %rax, (%rbp,%rdx,8)
+    cmpq $255, %rax
+    jbe .Lstore_shift
+    movq $255, %rax
+.Lstore_shift:
+    movb %al, (%rbp,%rdx)
     incq %r10
     jmp .Lbuild_table
 .Lsearch_start:
@@ -95,7 +105,7 @@ vanta_find:
     addb $32, %al
 .Lshift_ready:
     movzbl %al, %eax
-    movq (%rbp,%rax,8), %rax
+    movzbl (%rbp,%rax), %eax
     addq %rax, %r10
     jmp .Lcandidate
 .Lfound:
@@ -104,7 +114,7 @@ vanta_find:
 .Lnot_found_stack:
     xorq %rax, %rax
 .Lreturn_stack:
-    addq $2048, %rsp
+    addq $256, %rsp
     jmp .Lepilogue
 .Lempty_needle:
     movq %rbx, %rax
