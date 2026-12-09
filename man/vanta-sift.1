@@ -1,0 +1,56 @@
+.TH VANTA-SIFT 1 "December 2026" "vanta-sift 1.0.0" "User Commands"
+.SH NAME
+vanta-sift \- fast byte-sequence search powered by x86-64 Assembly
+.SH SYNOPSIS
+.B vanta-sift
+.RI [ OPTIONS ]
+.I PATTERN
+.RI [ FILE ... ]
+.SH DESCRIPTION
+.B vanta-sift
+searches input line by line for a literal byte sequence. Its matching engine is
+implemented in x86-64 Assembly using the Boyer-Moore-Horspool algorithm. Files
+are streamed; the complete input is never loaded into memory.
+.PP
+With no FILE, or when FILE is \-, standard input is read.
+.SH OPTIONS
+.TP
+.BR -i , --ignore-case
+Fold ASCII letters to lowercase while matching.
+.TP
+.BR -n , --line-number
+Prefix each selected line with its one-based line number.
+.TP
+.BR -v , --invert-match
+Select lines that do not contain the pattern.
+.TP
+.BR -c , --count
+Print the number of selected lines for each input.
+.TP
+.BR -l , --files-with-matches
+Print each input name once if it contains a selected line.
+.TP
+.BR -q , --quiet
+Suppress normal output and use only the exit status.
+.TP
+.BR -h , --help
+Display help.
+.TP
+.BR --version
+Display version.
+.SH EXIT STATUS
+.TP
+.B 0
+At least one selected line was found.
+.TP
+.B 1
+No selected lines were found.
+.TP
+.B 2
+An option, input, or output error occurred.
+.SH LIMITATIONS
+The pattern is supplied as an argument and therefore cannot contain a NUL byte.
+Input lines are byte-oriented. Case-insensitive matching folds ASCII A-Z only;
+it is not locale-aware or Unicode case folding.
+.SH SEE ALSO
+grep(1)

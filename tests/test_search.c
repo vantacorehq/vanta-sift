@@ -1,0 +1,71 @@
+#include "vanta_sift.h"
+#include <assert.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static unsigned char fold_ascii(unsigned char c) {
+    return c >= 'A' && c <= 'Z' ? (unsigned char)(c + ('a' - 'A')) : c;
+}
+static const unsigned char *reference_find(const unsigned char *h, size_t hl,
+    const unsigned char *n, size_t nl, int icase) {
+    size_t start;
+    if (nl == 0) return h;
+    if (nl > hl) return NULL;
+    for (start = 0; start <= hl - nl; ++start) {
+        size_t j;
+        for (j = 0; j < nl; ++j) {
+            unsigned char a = h[start + j], b = n[j];
+            if (icase) { a = fold_ascii(a); b = fold_ascii(b); }
+            if (a != b) break;
+        }
+        if (j == nl) return h + start;
+    }
+    return NULL;
+}
+static uint32_t random_state = UINT32_C(0x91e10da5);
+static uint32_t next_random(void) {
+    random_state ^= random_state << 13;
+    random_state ^= random_state >> 17;
+    random_state ^= random_state << 5;
+    return random_state;
+}
+static void check_case(const unsigned char *h, size_t hl, const unsigned char *n,
+                       size_t nl, int icase) {
+    assert(vanta_find(h, hl, n, nl, icase) == reference_find(h, hl, n, nl, icase));
+}
+int main(void) {
+    static const unsigned char sample[] = {0, 'A', 'b', 0xff, 'x', 'Y', 0};
+    unsigned char *h = malloc(8192), *n = malloc(2048);
+    size_t iteration;
+    assert(h != NULL && n != NULL);
+    check_case(sample, sizeof(sample), sample + 1, 3, 0);
+    check_case(sample, sizeof(sample), sample + 1, 3, 1);
+    check_case(sample, sizeof(sample), sample + 3, 2, 0);
+    check_case(sample, sizeof(sample), (const unsigned char *)"", 0, 0);
+    check_case(sample, sizeof(sample), (const unsigned char *)"not-present", 11, 0);
+    check_case(sample, sizeof(sample), sample, sizeof(sample) + 1, 0);
+    check_case((const unsigned char *)"xxAbCdyy", 8, (const unsigned char *)"aBcD", 4, 1);
+    check_case((const unsigned char *)"xxAbCdyy", 8, (const unsigned char *)"aBcD", 4, 0);
+    memset(h, 'q', 8192);
+    memset(n, 'q', 1024);
+    n[1023] = 'z';
+    h[8191] = 'z';
+    check_case(h, 8192, n, 1024, 0);
+    for (iteration = 0; iteration < 30000; ++iteration) {
+        size_t hl = next_random() % 8192U, nl = next_random() % 1025U, j;
+        int icase = (int)(next_random() & 1U);
+        for (j = 0; j < hl; ++j) h[j] = (unsigned char)next_random();
+        for (j = 0; j < nl; ++j) n[j] = (unsigned char)next_random();
+        if (iteration % 3U == 0 && nl <= hl && nl != 0) {
+            size_t at = (size_t)(next_random() % (uint32_t)(hl - nl + 1U));
+            memcpy(h + at, n, nl);
+        }
+        check_case(h, hl, n, nl, icase);
+    }
+    free(n); free(h);
+    puts("search engine: 30,008 checks passed");
+    return 0;
+}

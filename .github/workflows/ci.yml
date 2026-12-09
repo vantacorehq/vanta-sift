@@ -1,0 +1,42 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-test:
+    name: GCC / ${{ matrix.optimization }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        optimization: [-O2, -O3]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y build-essential binutils
+      - name: Build
+        run: make clean all CFLAGS="${{ matrix.optimization }} -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -Werror"
+      - name: Unit and CLI tests
+        run: make test CFLAGS="${{ matrix.optimization }} -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -Werror"
+      - name: Verify exported ABI symbol
+        run: nm -g --defined-only build/libvantasift.a | grep -E '[[:space:]]T[[:space:]]+vanta_find$'
+  sanitizers:
+    name: AddressSanitizer + UBSan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build instrumented C harness
+        run: |
+          mkdir -p build
+          gcc -Iinclude -O1 -g -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -c tests/test_search.c -o build/test_search.o
+          gcc -g -c src/search.S -o build/search.o
+          gcc -fsanitize=address,undefined build/test_search.o build/search.o -o build/test-search
+      - name: Run instrumented tests
+        run: ASAN_OPTIONS=detect_leaks=1:strict_string_checks=1 UBSAN_OPTIONS=halt_on_error=1 ./build/test-search
