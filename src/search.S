@@ -1,5 +1,5 @@
 /*
- * Byte-oriented Boyer-Moore-Horspool search.
+ * Byte-oriented Boyer-Moore-Horspool search with an SSE2 single-byte path.
  * System V AMD64 ABI; ASCII-only case folding.
  */
     .text
@@ -21,9 +21,47 @@ vanta_find:
     jz .Lempty_needle
     cmpq %r12, %r14
     ja .Lnot_found
+    cmpq $1, %r14
+    jne .Lgeneral
+    testl %r9d, %r9d
+    jnz .Lgeneral
+    /* SSE2 is part of the x86-64 baseline. Never read beyond haystack_len. */
+    movzbl (%r13), %eax
+    movq %r12, %r8
+    xorq %r10, %r10
+    cmpq $16, %r8
+    jb .Lsingle_tail
+.Lsingle_vector:
+    movd %eax, %xmm0
+    pshufd $0, %xmm0, %xmm0
+    movdqu (%rbx,%r10), %xmm1
+    pcmpeqb %xmm0, %xmm1
+    pmovmskb %xmm1, %edx
+    testl %edx, %edx
+    jnz .Lsingle_vector_hit
+    addq $16, %r10
+    subq $16, %r8
+    cmpq $16, %r8
+    jae .Lsingle_vector
+.Lsingle_tail:
+    testq %r8, %r8
+    jz .Lnot_found
+    cmpb %al, (%rbx,%r10)
+    je .Lsingle_found
+    incq %r10
+    decq %r8
+    jmp .Lsingle_tail
+.Lsingle_vector_hit:
+    bsfl %edx, %edx
+    addq %rdx, %r10
+.Lsingle_found:
+    leaq (%rbx,%r10), %rax
+    jmp .Lepilogue
+
+.Lgeneral:
     leaq -1(%r14), %r15
-    /* Byte shifts are sufficient: cap large shifts at 255. A smaller
-     * shift adds comparisons but cannot skip a valid match. */
+    /* A capped shift is conservative: it may compare extra bytes but never
+     * skips a possible match. This keeps the 256-entry table byte-sized. */
     subq $256, %rsp
     movq %rsp, %rbp
     movq %r15, %rax

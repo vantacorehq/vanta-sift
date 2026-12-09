@@ -3,14 +3,17 @@
 **Literal byte search. x86-64 Assembly engine. Streaming CLI.**
 
 VantaSift is a dependency-free search utility for Linux on x86-64. Its matching
-engine is written in GNU Assembly and uses the Boyer–Moore–Horspool algorithm.
-The C layer handles argument parsing, streaming input, and output; it does not
-perform the actual pattern search.
+engine is written in GNU Assembly. Multi-byte patterns use Boyer–Moore–Horspool;
+single-byte, case-sensitive searches use an SSE2 scan (SSE2 is baseline on
+x86-64). The C layer handles argument parsing, streaming input, and output; it
+does not perform the actual pattern search.
 
 ## Features
 
 - Streams input one line at a time; it does not load an entire file into RAM.
 - Byte-oriented search supports embedded NUL and high-bit bytes in haystacks.
+- SSE2 acceleration for single-byte, case-sensitive patterns.
+- Boyer–Moore–Horspool for multi-byte patterns with a compact 256-byte skip table.
 - ASCII case-insensitive matching, line numbers, inversion, counts, file listing,
   and quiet mode.
 - Public C API and static library.
@@ -77,8 +80,9 @@ const unsigned char *vanta_find(
 ```
 
 Returns a pointer to the first match inside `haystack`, or `NULL`. An empty
-needle matches at the beginning. Case folding is ASCII-only. The function has
-no libc dependencies and follows the System V AMD64 ABI.
+needle matches at the beginning. Case folding is ASCII-only. For nonzero
+lengths, pointers must refer to readable memory. The function has no libc
+dependencies and follows the System V AMD64 ABI.
 
 Link against the static library:
 

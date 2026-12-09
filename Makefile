@@ -37,10 +37,7 @@ benchmark: all
 	@printf 'Generating a 64 MiB search corpus...\n'
 	@dd if=/dev/zero of=$(BUILD)/corpus.bin bs=1M count=64 status=none
 	@printf 'VANTASIFT_NEEDLE' | dd of=$(BUILD)/corpus.bin bs=1 seek=67108800 conv=notrunc status=none
-	@printf 'VantaSift:\n'
 	@time $(BUILD)/vanta-sift VANTASIFT_NEEDLE $(BUILD)/corpus.bin >/dev/null
-	@printf 'GNU grep (fixed-string baseline):\n'
-	@time grep -aF VANTASIFT_NEEDLE $(BUILD)/corpus.bin >/dev/null
 
 PREFIX ?= /usr/local
 install: all
