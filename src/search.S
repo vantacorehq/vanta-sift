@@ -33,7 +33,10 @@ vanta_find:
     jb .Lsingle_tail
 .Lsingle_vector:
     movd %eax, %xmm0
-    pshufd $0, %xmm0, %xmm0
+    punpcklbw %xmm0, %xmm0
+    punpcklwd %xmm0, %xmm0
+    punpckldq %xmm0, %xmm0
+    punpcklqdq %xmm0, %xmm0
     movdqu (%rbx,%r10), %xmm1
     pcmpeqb %xmm0, %xmm1
     pmovmskb %xmm1, %edx

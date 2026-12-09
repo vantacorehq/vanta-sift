@@ -55,6 +55,12 @@ int main(void) {
     check_case(sample, sizeof(sample), sample, sizeof(sample) + 1, 0);
     check_case((const unsigned char *)"xxAbCdyy", 8, (const unsigned char *)"aBcD", 4, 1);
     check_case((const unsigned char *)"xxAbCdyy", 8, (const unsigned char *)"aBcD", 4, 0);
+    check_case((const unsigned char *)"0123456789abcdefZ0123456789abcdef", 33,
+               (const unsigned char *)"Z", 1, 0);
+    check_case((const unsigned char *)"0123456789abcdef", 16,
+               (const unsigned char *)"f", 1, 0);
+    check_case((const unsigned char *)"0123456789abcdef", 16,
+               (const unsigned char *)"z", 1, 0);
     memset(h, 'q', 8192);
     memset(n, 'q', 1024);
     n[1023] = 'z';
