@@ -78,6 +78,6 @@ int main(void) {
         check_case(h, hl, n, nl, icase);
     }
     free(n); free(h);
-    puts("search engine: 30,008 checks passed");
+    puts("search engine: 30,012 checks passed");
     return 0;
 }
