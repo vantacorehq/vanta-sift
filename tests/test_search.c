@@ -34,7 +34,13 @@ static uint32_t next_random(void) {
 }
 static void check_case(const unsigned char *h, size_t hl, const unsigned char *n,
                        size_t nl, int icase) {
-    assert(vanta_find(h, hl, n, nl, icase) == reference_find(h, hl, n, nl, icase));
+    const unsigned char *actual = vanta_find(h, hl, n, nl, icase);
+    const unsigned char *expected = reference_find(h, hl, n, nl, icase);
+    if (actual != expected) {
+        fprintf(stderr, "mismatch: haystack=%zu needle=%zu ignore_case=%d actual=%td expected=%td\\n",
+                hl, nl, icase, actual ? actual - h : -1, expected ? expected - h : -1);
+        abort();
+    }
 }
 int main(void) {
     static const unsigned char sample[] = {0, 'A', 'b', 0xff, 'x', 'Y', 0};
