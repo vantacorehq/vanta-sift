@@ -52,6 +52,23 @@ else
     status=$?
     [ "$status" -eq 1 ]
 fi
-"$BIN" --version | grep -Fx 'vanta-sift 1.0.0' >/dev/null
+
+# Empty patterns match every input line, including empty lines.
+printf 'first\\n\\nthird\\n' | "$BIN" '' - > "$TMP/actual"
+printf 'first\\n\\nthird\\n' > "$TMP/expected"
+cmp "$TMP/expected" "$TMP/actual"
+
+# A leading-dash pattern is accepted after the option terminator.
+printf '%s\\n' '-alpha' 'beta' > "$TMP/a.txt"
+"$BIN" -- '-a' "$TMP/a.txt" > "$TMP/actual"
+printf '%s\\n' '-alpha' > "$TMP/expected"
+cmp "$TMP/expected" "$TMP/actual"
+
+# The CLI remains byte-oriented when the input line contains NUL.
+printf 'prefix\\000needle\\nsuffix\\n' > "$TMP/binary.txt"
+"$BIN" needle "$TMP/binary.txt" > "$TMP/actual"
+printf 'prefix\\000needle\\n' > "$TMP/expected"
+cmp "$TMP/expected" "$TMP/actual"
+"$BIN" --version | grep -Fx 'vanta-sift 1.1.0' >/dev/null
 "$BIN" --help >/dev/null
 echo 'CLI integration tests passed'

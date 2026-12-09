@@ -6,7 +6,7 @@
 #include <string.h>
 #include <sys/types.h>
 
-#define VERSION "1.0.0"
+#define VERSION "1.1.0"
 #define PROGRAM "vanta-sift"
 
 struct options {

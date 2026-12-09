@@ -1,6 +1,6 @@
 # VANTASIFT
 
-**Literal byte search. x86-64 Assembly engine. Streaming CLI.**
+**Literal byte search. x86-64 Assembly engine. Streaming CLI.**\n\nCurrent release: `1.1.0`.
 
 VantaSift is a dependency-free search utility for Linux on x86-64. Its matching
 engine is written in GNU Assembly. Multi-byte patterns use Boyer–Moore–Horspool;
