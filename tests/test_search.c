@@ -37,7 +37,7 @@ static void check_case(const unsigned char *h, size_t hl, const unsigned char *n
     const unsigned char *actual = vanta_find(h, hl, n, nl, icase);
     const unsigned char *expected = reference_find(h, hl, n, nl, icase);
     if (actual != expected) {
-        fprintf(stderr, "mismatch: haystack=%zu needle=%zu ignore_case=%d actual=%td expected=%td\\n",
+        fprintf(stderr, "mismatch: haystack=%zu needle=%zu ignore_case=%d actual=%td expected=%td\n",
                 hl, nl, icase, actual ? actual - h : -1, expected ? expected - h : -1);
         abort();
     }
