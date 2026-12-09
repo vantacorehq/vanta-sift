@@ -1,23 +1,16 @@
-# VANTASIFT
+# VantaSift
 
-**Literal byte search. x86-64 Assembly engine. Streaming CLI.**
+Literal byte search for Linux x86-64, with a GNU Assembly matching engine and a streaming command-line interface.
 
-Current release: `1.1.0`.
-
-VantaSift is a dependency-free search utility for Linux on x86-64. Its matching
-engine is written in GNU Assembly. Multi-byte patterns use Boyer–Moore–Horspool;
-single-byte, case-sensitive searches use an SSE2 scan (SSE2 is baseline on
-x86-64). The C layer handles argument parsing, streaming input, and output; it
-does not perform the actual pattern search.
+VantaSift processes input one line at a time. Multi-byte patterns use Boyer–Moore–Horspool; single-byte, case-sensitive searches use an SSE2 scan. The C layer handles argument parsing, streaming, and output; the assembly engine performs the actual pattern search.
 
 ## Features
 
-- Streams input one line at a time; it does not load an entire file into RAM.
-- Byte-oriented search supports embedded NUL and high-bit bytes in haystacks.
-- SSE2 acceleration for single-byte, case-sensitive patterns.
-- Boyer–Moore–Horspool for multi-byte patterns with a compact 256-byte skip table.
-- ASCII case-insensitive matching, line numbers, inversion, counts, file listing,
-  and quiet mode.
+- Streaming input; memory use is proportional to the longest input line, not the total file size.
+- Byte-oriented matching supports embedded NUL and high-bit bytes in haystacks.
+- SSE2 path for single-byte, case-sensitive patterns.
+- Boyer–Moore–Horspool for multi-byte patterns, using a 256-byte skip table.
+- ASCII case-insensitive matching, line numbers, inverted selection, counts, file listing, and quiet mode.
 - Public C API and static library.
 - Deterministic differential tests, CLI integration tests, and sanitizer CI.
 
@@ -32,8 +25,10 @@ make
 make test
 ```
 
-The executable is `build/vanta-sift`; the static library is
-`build/libvantasift.a`.
+Outputs:
+
+- `build/vanta-sift` — command-line executable.
+- `build/libvantasift.a` — static library.
 
 ## Usage
 
@@ -44,7 +39,7 @@ build/vanta-sift -ic 'ERROR' *.log
 build/vanta-sift -v 'healthcheck' service.log
 journalctl -b | build/vanta-sift -in 'failed' -
 build/vanta-sift -l 'panic' /var/log/*.log
-if build/vanta-sift -q 'ready' service.log; then echo 'service is ready'; fi
+build/vanta-sift -q 'ready' service.log
 ```
 
 | Option | Meaning |
@@ -58,9 +53,7 @@ if build/vanta-sift -q 'ready' service.log; then echo 'service is ready'; fi
 | `-h`, `--help` | Show help |
 | `--version` | Show version |
 
-Options may be combined (`-in`). Use `--` before a pattern beginning with `-`.
-With no file argument, VantaSift reads standard input. A file argument of `-`
-also means standard input.
+Options can be combined (for example, `-in`). Use `--` before a pattern beginning with `-`. With no file argument, VantaSift reads standard input; a file argument of `-` also means standard input.
 
 ## Exit status
 
@@ -68,7 +61,7 @@ also means standard input.
 - `1`: no selected lines were found.
 - `2`: invalid option or input/output error.
 
-## Assembly engine API
+## Assembly API
 
 ```c
 #include "vanta_sift.h"
@@ -81,35 +74,29 @@ const unsigned char *vanta_find(
     int ignore_case);
 ```
 
-Returns a pointer to the first match inside `haystack`, or `NULL`. An empty
-needle matches at the beginning. Case folding is ASCII-only. For nonzero
-lengths, pointers must refer to readable memory. The function has no libc
-dependencies and follows the System V AMD64 ABI.
+Returns a pointer to the first match inside `haystack`, or `NULL`. An empty needle matches at the beginning. Case folding is ASCII-only. For nonzero lengths, pointers must refer to readable memory. The function follows the System V AMD64 ABI and has no libc dependencies.
 
-Link against the static library:
+Link the static library:
 
 ```sh
 gcc -Iinclude your_program.c build/libvantasift.a -o your_program
 ```
 
-## Validation
+## Verification and benchmark
 
-`make test` runs 30,000 deterministic differential cases against a reference
-matcher, targeted binary and boundary cases, and CLI integration tests.
-GitHub Actions builds at `-O2` and `-O3`, checks the exported symbol, and runs
-the search harness under AddressSanitizer and UndefinedBehaviorSanitizer.
+```sh
+make test
+make benchmark
+```
 
-Run `make benchmark` to compare 64 MiB multi-byte and single-byte scans with
-GNU grep on generated corpora. The single-byte case exercises the SSE2 path.
-Benchmark timings are hardware- and load-dependent; the target is a local
-comparison, not a universal performance claim. CLI memory use is proportional
-to the longest input line, not the total file size.
+The test suite runs 30,000 deterministic differential cases against a reference matcher, targeted binary and boundary cases, and CLI integration tests. GitHub Actions builds at `-O2` and `-O3`, checks the exported symbol, and runs the search harness under AddressSanitizer and UndefinedBehaviorSanitizer.
+
+The benchmark compares 64 MiB multi-byte and single-byte scans with GNU grep on generated corpora. Timings depend on hardware and load; they are local comparisons, not universal performance claims.
 
 ## Scope
 
 - Linux x86-64 only: System V AMD64 ABI and ELF toolchain.
-- CLI matching is literal and line-oriented; the library searches arbitrary
-  byte spans.
+- CLI matching is literal and line-oriented; the library searches arbitrary byte spans.
 - CLI patterns cannot contain NUL because they are passed as arguments.
 - Case folding is ASCII-only, not Unicode or locale-aware.
 - This is not a regular-expression engine or a full GNU grep replacement.
