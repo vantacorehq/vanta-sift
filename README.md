@@ -97,9 +97,11 @@ matcher, targeted binary and boundary cases, and CLI integration tests.
 GitHub Actions builds at `-O2` and `-O3`, checks the exported symbol, and runs
 the search harness under AddressSanitizer and UndefinedBehaviorSanitizer.
 
-Run `make benchmark` to compare a 64 MiB fixed-string scan with GNU grep on
-the same generated corpus. Benchmark timings are hardware- and load-dependent;
-the target is a local comparison, not a universal performance claim.
+Run `make benchmark` to compare 64 MiB multi-byte and single-byte scans with
+GNU grep on generated corpora. The single-byte case exercises the SSE2 path.
+Benchmark timings are hardware- and load-dependent; the target is a local
+comparison, not a universal performance claim. CLI memory use is proportional
+to the longest input line, not the total file size.
 
 ## Scope
 

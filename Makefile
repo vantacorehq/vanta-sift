@@ -34,10 +34,19 @@ test: all $(BUILD)/test-search
 	sh tests/test_cli.sh $(BUILD)/vanta-sift
 
 benchmark: all
-	@printf 'Generating a 64 MiB search corpus...\n'
+	@printf 'Generating 64 MiB multi-byte and single-byte search corpora...\n'
 	@dd if=/dev/zero of=$(BUILD)/corpus.bin bs=1M count=64 status=none
 	@printf 'VANTASIFT_NEEDLE' | dd of=$(BUILD)/corpus.bin bs=1 seek=67108800 conv=notrunc status=none
+	@dd if=/dev/zero of=$(BUILD)/byte-corpus.bin bs=1M count=64 status=none
+	@printf 'Z' | dd of=$(BUILD)/byte-corpus.bin bs=1 seek=67108863 conv=notrunc status=none
+	@printf 'Multi-byte scan — VantaSift:\n'
 	@time $(BUILD)/vanta-sift VANTASIFT_NEEDLE $(BUILD)/corpus.bin >/dev/null
+	@printf 'Multi-byte scan — GNU grep:\n'
+	@time grep -aF VANTASIFT_NEEDLE $(BUILD)/corpus.bin >/dev/null
+	@printf 'SSE2 single-byte scan — VantaSift:\n'
+	@time $(BUILD)/vanta-sift Z $(BUILD)/byte-corpus.bin >/dev/null
+	@printf 'Single-byte scan — GNU grep:\n'
+	@time grep -aF Z $(BUILD)/byte-corpus.bin >/dev/null
 
 PREFIX ?= /usr/local
 install: all
