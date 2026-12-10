@@ -89,7 +89,7 @@ make test
 make benchmark
 ```
 
-The test suite runs 30,000 deterministic differential cases against a reference matcher, targeted binary and boundary cases, and CLI integration tests. GitHub Actions builds at `-O2` and `-O3`, checks the exported symbol, and runs the search harness under AddressSanitizer and UndefinedBehaviorSanitizer.
+The test suite runs 30,000 deterministic differential cases against a reference matcher, targeted binary and boundary cases, and CLI integration tests. GitHub Actions builds with GCC at `-O2` and `-O3`, builds and tests with Clang at `-O2`, checks the exported symbol, and runs the search harness under AddressSanitizer and UndefinedBehaviorSanitizer.
 
 The benchmark harness generates two 64 MiB binary corpora with the match at EOF, records platform / CPU / compiler / grep versions, performs one warm-up and five measured runs, and reports median, minimum, and MiB/s for VantaSift and GNU grep. The measured interval includes process startup and file scanning; corpus generation is outside the timed interval. Run `python3 bench/benchmark.py --size-mib 256 --warmups 2 --repeats 9` for a larger sample. Results are local measurements, not universal performance claims.
 
