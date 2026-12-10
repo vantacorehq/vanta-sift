@@ -29,8 +29,12 @@ $(BUILD)/libvantasift.a: $(LIBOBJ)
 $(BUILD)/test-search: tests/test_search.c $(LIBOBJ) include/vanta_sift.h | $(BUILD)
 	$(CC) $(CPPFLAGS) $(CFLAGS) tests/test_search.c $(LIBOBJ) $(LDFLAGS) -o $@
 
-test: all $(BUILD)/test-search
+$(BUILD)/test-guard-pages: tests/test_guard_pages.c $(LIBOBJ) include/vanta_sift.h | $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) tests/test_guard_pages.c $(LIBOBJ) $(LDFLAGS) -o $@
+
+test: all $(BUILD)/test-search $(BUILD)/test-guard-pages
 	$(BUILD)/test-search
+	$(BUILD)/test-guard-pages
 	sh tests/test_cli.sh $(BUILD)/vanta-sift
 
 benchmark: all
