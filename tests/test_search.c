@@ -61,6 +61,11 @@ int main(void) {
                (const unsigned char *)"f", 1, 0);
     check_case((const unsigned char *)"0123456789abcdef", 16,
                (const unsigned char *)"z", 1, 0);
+    memset(h, 'a', 64);
+    h[3] = 'z';
+    h[9] = 'z';
+    h[32] = 'z';
+    check_case(h, 64, (const unsigned char *)"z", 1, 0);
     memset(h, 'q', 8192);
     memset(n, 'q', 1024);
     n[1023] = 'z';
