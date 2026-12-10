@@ -12,6 +12,7 @@
 struct options {
     bool ignore_case, line_number, invert, count, files_with_matches, quiet;
     const char *pattern;
+    size_t pattern_len;
     char **files;
     size_t file_count;
 };
@@ -86,6 +87,7 @@ static int parse_options(int argc, char **argv, struct options *opts) {
         return -1;
     }
     opts->pattern = argv[index++];
+    opts->pattern_len = strlen(opts->pattern);
     opts->files = argv + index;
     opts->file_count = (size_t)(argc - index);
     return 0;
@@ -93,7 +95,7 @@ static int parse_options(int argc, char **argv, struct options *opts) {
 
 static bool line_matches(const struct options *opts, const char *line, size_t length) {
     bool found = vanta_find((const unsigned char *)line, length,
-        (const unsigned char *)opts->pattern, strlen(opts->pattern),
+        (const unsigned char *)opts->pattern, opts->pattern_len,
         opts->ignore_case ? 1 : 0) != NULL;
     return opts->invert ? !found : found;
 }
