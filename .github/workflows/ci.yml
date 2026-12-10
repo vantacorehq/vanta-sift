@@ -37,9 +37,12 @@ jobs:
           mkdir -p build
           gcc -Iinclude -O1 -g -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -c tests/test_search.c -o build/test_search.o
           gcc -g -c src/search.S -o build/search.o
+          gcc -Iinclude -O1 -g -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer tests/test_guard_pages.c build/search.o -o build/test-guard-pages
           gcc -fsanitize=address,undefined build/test_search.o build/search.o -o build/test-search
       - name: Run instrumented tests
-        run: ASAN_OPTIONS=detect_leaks=1:strict_string_checks=1 UBSAN_OPTIONS=halt_on_error=1 ./build/test-search
+        run: |
+          ASAN_OPTIONS=detect_leaks=1:strict_string_checks=1 UBSAN_OPTIONS=halt_on_error=1 ./build/test-search
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 ./build/test-guard-pages
 
   benchmark-smoke:
     name: Benchmark target smoke test
