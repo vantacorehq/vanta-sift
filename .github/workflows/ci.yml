@@ -27,6 +27,18 @@ jobs:
         run: make test CFLAGS="${{ matrix.optimization }} -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -Werror"
       - name: Verify exported ABI symbol
         run: nm -g --defined-only build/libvantasift.a | grep -E '[[:space:]]T[[:space:]]+vanta_find$'
+  clang:
+    name: Clang / -O2
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y clang binutils
+      - name: Build
+        run: make clean all CC=clang CFLAGS="-O2 -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -Werror"
+      - name: Unit and CLI tests
+        run: make test CC=clang CFLAGS="-O2 -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wstrict-prototypes -Werror"
+
   sanitizers:
     name: AddressSanitizer + UBSan
     runs-on: ubuntu-latest
