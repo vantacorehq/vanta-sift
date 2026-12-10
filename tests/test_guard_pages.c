@@ -38,6 +38,12 @@ int main(void) {
         size_t pattern_len = sizeof(pattern);
         if (pattern_len > length) continue;
         memset(haystack, 0, length);
+        memset(haystack, 0, length);
+        /* A matching suffix without its first byte must not be accepted. */
+        memcpy(haystack + length - (pattern_len - 1U), pattern + 1,
+               pattern_len - 1U);
+        assert(vanta_find(haystack, length, pattern, pattern_len, 0) == NULL);
+
         memcpy(haystack + length - pattern_len, pattern, pattern_len);
         assert(vanta_find(haystack, length, pattern, pattern_len, 0) ==
                haystack + length - pattern_len);
