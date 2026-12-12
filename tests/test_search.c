@@ -44,7 +44,7 @@ static void check_case(const unsigned char *h, size_t hl, const unsigned char *n
 }
 int main(void) {
     static const unsigned char sample[] = {0, 'A', 'b', 0xff, 'x', 'Y', 0};
-    unsigned char *h = malloc(8192), *n = malloc(2048);
+    unsigned char *h = malloc(16384), *n = malloc(2048);
     size_t iteration;
     assert(h != NULL && n != NULL);
     check_case(sample, sizeof(sample), sample + 1, 3, 0);
