@@ -31,22 +31,31 @@ int main(void) {
         assert(vanta_find(haystack, length, &needle, 1, 0) == haystack);
     }
 
-    /* Multi-byte comparisons also terminate at the exact readable boundary. */
-    for (length = 2; length <= 128; ++length) {
+    /* Exercise every short pattern width against the protected page. */
+    for (length = 1; length <= 128; ++length) {
         unsigned char *haystack = mapping + page_size - length;
-        const unsigned char pattern[] = {0x21, 0x32, 0x43, 0x54, 0x65};
-        size_t pattern_len = sizeof(pattern);
-        if (pattern_len > length) continue;
-        memset(haystack, 0, length);
-        memset(haystack, 0, length);
-        /* A matching suffix without its first byte must not be accepted. */
-        memcpy(haystack + length - (pattern_len - 1U), pattern + 1,
-               pattern_len - 1U);
-        assert(vanta_find(haystack, length, pattern, pattern_len, 0) == NULL);
+        unsigned char pattern[32];
+        size_t pattern_len;
 
-        memcpy(haystack + length - pattern_len, pattern, pattern_len);
-        assert(vanta_find(haystack, length, pattern, pattern_len, 0) ==
-               haystack + length - pattern_len);
+        for (pattern_len = 1; pattern_len <= sizeof(pattern) &&
+             pattern_len <= length; ++pattern_len) {
+            size_t i;
+            for (i = 0; i < pattern_len; ++i)
+                pattern[i] = (unsigned char)(0x21U + i);
+
+            memset(haystack, 0, length);
+            /* A suffix missing its first byte must never match. */
+            if (pattern_len > 1U) {
+                memcpy(haystack + length - (pattern_len - 1U),
+                       pattern + 1, pattern_len - 1U);
+            }
+            assert(vanta_find(haystack, length, pattern, pattern_len, 0) == NULL);
+
+            /* The exact same pattern is valid when fully inside the range. */
+            memcpy(haystack + length - pattern_len, pattern, pattern_len);
+            assert(vanta_find(haystack, length, pattern, pattern_len, 0) ==
+                   haystack + length - pattern_len);
+        }
     }
 
     assert(munmap(mapping, (size_t)page_size * 2U) == 0);
