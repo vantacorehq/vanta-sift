@@ -71,6 +71,26 @@ int main(void) {
     n[1023] = 'z';
     h[8191] = 'z';
     check_case(h, 8192, n, 1024, 0);
+    /*
+     * Prefix-heavy adversarial cases: SIMD candidate filters must not turn
+     * long near-matches into false positives or skip the final valid offset.
+     */
+    for (iteration = 1; iteration <= 4096; ++iteration) {
+        size_t hl = 64U + (iteration * 37U) % 8128U;
+        size_t nl = 2U + (iteration * 13U) % 2047U;
+        size_t offset = iteration % 32U;
+        int icase = (int)(iteration & 1U);
+        if (nl > hl) nl = hl;
+        memset(h + offset, 'a', hl);
+        memset(n, 'a', nl);
+        n[nl - 1U] = 'b';
+        check_case(h + offset, hl, n, nl, icase);
+        h[offset + hl - 1U] = 'b';
+        check_case(h + offset, hl, n, nl, icase);
+        h[offset + hl - 1U] = 'a';
+        memcpy(h + offset + hl - nl, n, nl);
+        check_case(h + offset, hl, n, nl, icase);
+    }
     for (iteration = 0; iteration < 30000; ++iteration) {
         size_t hl = next_random() % 8192U, nl = next_random() % 1025U, j;
         int icase = (int)(next_random() & 1U);
@@ -83,6 +103,6 @@ int main(void) {
         check_case(h, hl, n, nl, icase);
     }
     free(n); free(h);
-    puts("search engine: 30,012 checks passed");
+    puts("search engine: randomized and adversarial differential checks passed");
     return 0;
 }
