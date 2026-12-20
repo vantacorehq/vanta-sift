@@ -1,5 +1,9 @@
 # VantaSift
 
+
+<p align="center">
+  <img src="docs/architecture.svg" alt="SIMD byte-search engine" width="100%">
+</p>
 Literal byte search for Linux x86-64, with a GNU Assembly matching engine and a streaming command-line interface.
 
 VantaSift processes input one line at a time. Multi-byte patterns use Boyer–Moore–Horspool; single-byte, case-sensitive searches use an SSE2 scan. The C layer handles argument parsing, streaming, and output; the assembly engine performs the actual pattern search.
