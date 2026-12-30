@@ -43,12 +43,15 @@ def measure(label: str, command: list[str], byte_count: int, warmups: int, repea
             raise SystemExit(f"{label} failed ({result.returncode}): {result.stderr.decode(errors='replace')}")
         samples.append(elapsed)
 
-    median = statistics.median(samples)
-    minimum = min(samples)
+    ordered = sorted(samples)
+    median = statistics.median(ordered)
+    minimum = ordered[0]
+    p99 = ordered[-1]
     throughput = byte_count / median / (1024 * 1024)
+    p99_throughput = byte_count / p99 / (1024 * 1024)
     print(
-        f"{label:28} median={median:.4f}s  min={minimum:.4f}s  "
-        f"throughput={throughput:.1f} MiB/s"
+        f"{label:28} p50={median:.4f}s  p99={p99:.4f}s  min={minimum:.4f}s  "
+        f"throughput_p50={throughput:.1f} MiB/s  throughput_p99={p99_throughput:.1f} MiB/s"
     )
 
 
@@ -58,7 +61,7 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, default=Path("build/benchmark"))
     parser.add_argument("--size-mib", type=int, default=64)
     parser.add_argument("--warmups", type=int, default=1)
-    parser.add_argument("--repeats", type=int, default=5)
+    parser.add_argument("--repeats", type=int, default=21)
     args = parser.parse_args()
 
     if args.size_mib < 1 or args.warmups < 0 or args.repeats < 1:
