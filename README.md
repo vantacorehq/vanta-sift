@@ -2,7 +2,7 @@
 
   [![CI](https://github.com/vantacorehq/vanta-sift/actions/workflows/ci.yml/badge.svg)](https://github.com/vantacorehq/vanta-sift/actions/workflows/ci.yml)
   ![C / x86-64 Assembly](https://img.shields.io/badge/C%20%2B%20x86--64-Assembly-00599C)
-  ![License: MIT](https://img.shields.io/badge/License-MIT-8A7BDA)
+  ![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-blue)
 <p align="center">
   <img src="docs/architecture.svg" alt="SIMD byte-search engine" width="100%">
 </p>
@@ -109,4 +109,4 @@ The benchmark harness generates two 64 MiB binary corpora with the match at EOF,
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+AGPL-3.0-only. See [LICENSE](LICENSE). Commercial licensing is available under a separate signed agreement; see [COMMERCIAL.md](COMMERCIAL.md).
