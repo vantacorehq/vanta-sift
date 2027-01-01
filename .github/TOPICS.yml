@@ -1,0 +1,7 @@
+# Mirror these values into the GitHub repository Topics setting.
+topics:
+  - byte-search
+  - simd
+  - x86-64-assembly
+  - linux
+  - systems-programming
