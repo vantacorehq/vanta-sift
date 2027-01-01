@@ -1,6 +1,10 @@
 # VantaSift
 
-
+<p align="left">
+  [![CI](https://github.com/vantacorehq/vanta-sift/actions/workflows/ci.yml/badge.svg)](https://github.com/vantacorehq/vanta-sift/actions/workflows/ci.yml)
+  ![C / x86-64 Assembly](https://img.shields.io/badge/C%20%2B%20x86--64-Assembly-00599C)
+  ![License: MIT](https://img.shields.io/badge/License-MIT-8A7BDA)
+</p>
 <p align="center">
   <img src="docs/architecture.svg" alt="SIMD byte-search engine" width="100%">
 </p>
