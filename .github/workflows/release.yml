@@ -12,7 +12,7 @@ jobs:
     name: Linux x86_64 / GNU toolchain
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build and test native x86-64 binary
         run: |
           sudo apt-get update
